@@ -56,6 +56,11 @@ public class Picaro extends Personaje implements Equipable {
         return "Daga actual: " + dagaEquipada;
     }
 
+    @Override
+    protected void mejorarAtributoEspecializado() {
+        setAgilidad(getAgilidad() + 2);
+    }
+
     // GETTERS
     public int getAgilidad() {
         return agilidad;

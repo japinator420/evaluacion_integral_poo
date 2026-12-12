@@ -196,5 +196,126 @@ public class PersonajeRepository {
             );
         };
     }
+
+    public boolean actualizar(Personaje personaje) throws SQLException {
+        String sql = """
+                UPDATE personajes
+                SET nivel = ?, hp_base = ?, atk_base = ?, def_base = ?
+                WHERE id = ?
+                """;
+
+        try (Connection conn = ConexionBD.obtenerConexion()) {
+            conn.setAutoCommit(false);
+
+            try {
+                try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                    ps.setInt(1, personaje.getNivel());
+                    ps.setInt(2, personaje.getHpBase());
+                    ps.setInt(3, personaje.getAtkBase());
+                    ps.setInt(4, personaje.getDefBase());
+                    ps.setInt(5, personaje.getId());
+
+                    if (ps.executeUpdate() == 0) {
+                        conn.rollback();
+                        return false;
+                    }
+                }
+
+                actualizarDetalleHija(conn, personaje);
+
+                conn.commit();
+                return true;
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            } finally {
+                conn.setAutoCommit(true);
+            }
+        }
+    }
+
+    private void actualizarDetalleHija(Connection conn, Personaje personaje) throws SQLException {
+        switch (personaje.getTipoClase()) {
+            case GUERRERO -> {
+                Guerrero g = (Guerrero) personaje;
+                String sql = """
+                        UPDATE guerreros
+                        SET fuerza = ?, armadura = ?
+                        WHERE personaje_id = ?
+                        """;
+
+                try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                    ps.setInt(1, g.getFuerza());
+                    ps.setInt(2, g.getArmadura());
+                    ps.setInt(3, g.getId());
+                    ps.executeUpdate();
+                }
+            }
+
+            case MAGO -> {
+                Mago m = (Mago) personaje;
+                String sql = """
+                        UPDATE magos
+                        SET mana_max = ?, poder_magico = ?
+                        WHERE personaje_id = ?
+                        """;
+
+                try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                    ps.setInt(1, m.getManaMax());
+                    ps.setInt(2, m.getPoderMagico());
+                    ps.setInt(3, m.getId());
+                    ps.executeUpdate();
+                }
+            }
+
+            case PICARO -> {
+                Picaro p = (Picaro) personaje;
+                String sql = """
+                        UPDATE picaros
+                        SET agilidad = ?, prob_critico = ?
+                        WHERE personaje_id = ?
+                        """;
+
+                try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                    ps.setInt(1, p.getAgilidad());
+                    ps.setBigDecimal(2, p.getProbCritico());
+                    ps.setInt(3, p.getId());
+                    ps.executeUpdate();
+                }
+            }
+
+            case ARQUERO -> {
+                Arquero a = (Arquero) personaje;
+                String sql = """
+                        UPDATE arqueros
+                        SET precision_stat = ?, alcance = ?
+                        WHERE personaje_id = ?
+                        """;
+
+                try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                    ps.setInt(1, a.getPrecisionStat());
+                    ps.setInt(2, a.getAlcance());
+                    ps.setInt(3, a.getId());
+                    ps.executeUpdate();
+                }
+            }
+
+            case CLERIGO -> {
+                Clerigo c = (Clerigo) personaje;
+                String sql = """
+                        UPDATE clerigos
+                        SET fe = ?, poder_curacion = ?
+                        WHERE personaje_id = ?
+                        """;
+
+                try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                    ps.setInt(1, c.getFe());
+                    ps.setInt(2, c.getPoderCuracion());
+                    ps.setInt(3, c.getId());
+                    ps.executeUpdate();
+                }
+            }
+        }
+    }
 }
 

@@ -24,6 +24,27 @@ public abstract class Personaje implements Combateable {
         GUERRERO, MAGO, PICARO, ARQUERO, CLERIGO
     }
 
+    public enum TipoEntrenamiento {
+        FISICO,
+        DEFENSIVO,
+        ESPECIALIZADO
+    }
+
+    protected abstract void mejorarAtributoEspecializado();
+
+    // Metodo general de entrenamiento
+    public void entrenar(TipoEntrenamiento tipo) {
+        if (tipo == null) {
+            throw new IllegalArgumentException("El tipo de entrenamiento no puede ser nulo.");
+        }
+
+        switch (tipo) {
+            case FISICO -> setAtkBase(getAtkBase() + 2);
+            case DEFENSIVO -> setDefBase(getDefBase() + 2);
+            case ESPECIALIZADO -> mejorarAtributoEspecializado();
+        }
+    }
+
     public abstract String getDetalleEstadisticas();
     public abstract String getNombreTablaHija();
 
@@ -67,7 +88,7 @@ public abstract class Personaje implements Combateable {
     }
 
     public void setNivel(int nivel) {
-        if (nivel <= 1) {
+        if (nivel < 1) {
             throw new IllegalArgumentException("El nivel debe ser mayor o igual a 1.");
         }
         this.nivel = nivel;

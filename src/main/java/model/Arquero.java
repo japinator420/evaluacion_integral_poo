@@ -53,6 +53,11 @@ public class Arquero extends Personaje implements Equipable {
         return "Arco actual: " + arcoEquipado;
     }
 
+    @Override
+    protected void mejorarAtributoEspecializado() {
+        setPrecisionStat(getPrecisionStat() + 2);
+    }
+
     // GETTERS
     public int getPrecisionStat() {
         return precisionStat;

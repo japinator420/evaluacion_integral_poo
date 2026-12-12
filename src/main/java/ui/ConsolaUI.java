@@ -31,6 +31,7 @@ public class ConsolaUI {
                 case 1 -> crearPersonaje();
                 case 2 -> listarPersonajes();
                 case 3 -> eliminarPersonaje();
+                case 4 -> entrenarPersonaje();
                 case 0 -> {
                     ejecutando = false;
                     System.out.println("Saliendo del creador de personajes.");
@@ -45,6 +46,7 @@ public class ConsolaUI {
         System.out.println("1. Crear personaje");
         System.out.println("2. Listar personajes");
         System.out.println("3. Eliminar personaje por ID");
+        System.out.println("4. Entrenar personaje");
         System.out.println("0. Salir");
     }
 
@@ -128,6 +130,72 @@ public class ConsolaUI {
             }
         } catch (SQLException e) {
             System.out.println("Error al eliminar personaje: " + e.getMessage());
+        }
+    }
+
+    private void entrenarPersonaje() {
+        try {
+            List<Personaje> personajes = repository.listarTodos();
+
+            if (personajes.isEmpty()) {
+                System.out.println("No hay personajes registrados para entrenar.");
+                return;
+            }
+
+            System.out.println("\n--- SELECCIONAR PERSONAJE ---");
+
+            for (Personaje p : personajes) {
+                System.out.println(p.formatearFichaBase());
+            }
+
+            int id = lector.leerEntero("\nID del personaje que deseas entrenar: ");
+
+            Personaje personaje = personajes.stream()
+                    .filter(p -> p.getId() == id)
+                    .findFirst()
+                    .orElse(null);
+
+            if (personaje == null) {
+                System.out.println("No se encontró un personaje con ese ID.");
+                return;
+            }
+
+            System.out.println("\n--- ENTRENAMIENTO ---");
+            System.out.println(personaje.formatearFichaBase());
+            System.out.println("1. Entrenamiento físico (+2 ATK)");
+            System.out.println("2. Entrenamiento defensivo (+2 DEF)");
+            System.out.println("3. Entrenamiento especializado (+2 atributo de clase)");
+            System.out.println("4. Subir de nivel");
+            System.out.println("0. Cancelar");
+
+            int opcion = lector.leerEntero("Selecciona el entrenamiento: ");
+
+            switch (opcion) {
+                case 1 -> personaje.entrenar(Personaje.TipoEntrenamiento.FISICO);
+                case 2 -> personaje.entrenar(Personaje.TipoEntrenamiento.DEFENSIVO);
+                case 3 -> personaje.entrenar(Personaje.TipoEntrenamiento.ESPECIALIZADO);
+                case 4 -> personaje.subirNivel();
+                case 0 -> {
+                    System.out.println("Entrenamiento cancelado");
+                    return;
+                }
+                default -> {
+                    System.out.println("Opción no válida");
+                    return;
+                }
+            }
+
+            if (repository.actualizar(personaje)) {
+                System.out.println("\n¡Entrenamiento completado!");
+                System.out.println("\n--- NUEVAS ESTADÍSTICAS ---");
+                System.out.println(personaje.formatearFichaBase());
+                System.out.println(personaje.getDetalleEstadisticas());
+                System.out.println("Nuevo poder de combate: " + personaje.calcularPoderCombate());
+            } else {
+                System.out.println("No se pudieron guardar los cambios");
+            }
+        } catch (SQLException e) {
+            System.out.println("Error durante el entrenamiento: " + e.getMessage());
         }
     }
 }
