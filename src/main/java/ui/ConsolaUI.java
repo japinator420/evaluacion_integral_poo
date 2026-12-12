@@ -1,0 +1,133 @@
+package ui;
+
+import model.Arquero;
+import model.Clerigo;
+import model.Guerrero;
+import model.Mago;
+import model.Personaje;
+import model.Personaje.TipoClase;
+import model.Picaro;
+import repository.PersonajeRepository;
+
+import java.math.BigDecimal;
+import java.sql.SQLException;
+import java.util.List;
+
+public class ConsolaUI {
+    private final PersonajeRepository repository;
+    private final LectorConsola lector;
+
+    public ConsolaUI(PersonajeRepository repository, LectorConsola lector) {
+        this.repository = repository;
+        this.lector = lector;
+    }
+
+    public void iniciar() {
+        boolean ejecutando = true;
+        while (ejecutando) {
+            mostrarMenu();
+            int opcion = lector.leerEntero("Elige una opción: ");
+            switch (opcion) {
+                case 1 -> crearPersonaje();
+                case 2 -> listarPersonajes();
+                case 3 -> eliminarPersonaje();
+                case 0 -> {
+                    ejecutando = false;
+                    System.out.println("Saliendo del creador de personajes.");
+                }
+                default -> System.out.println("Opción no válida.");
+            }
+        }
+    }
+
+    private void mostrarMenu() {
+        System.out.println("\n=== CREADOR DE PERSONAJES ===");
+        System.out.println("1. Crear personaje");
+        System.out.println("2. Listar personajes");
+        System.out.println("3. Eliminar personaje por ID");
+        System.out.println("0. Salir");
+    }
+
+    private void crearPersonaje() {
+        while (true) {
+            try {
+                TipoClase tipo = lector.leerTipoClase();
+                String nombre = lector.leerTexto("Nombre: ");
+                int nivel = lector.leerEntero("Nivel: ");
+                int hpBase = lector.leerEntero("HP base: ");
+                int atkBase = lector.leerEntero("ATK base: ");
+                int defBase = lector.leerEntero("DEF base: ");
+
+                Personaje personaje = switch (tipo) {
+                    case GUERRERO -> {
+                        int fuerza = lector.leerEntero("Fuerza: ");
+                        int armadura = lector.leerEntero("Armadura: ");
+                        yield new Guerrero(null, nombre, nivel, hpBase, atkBase, defBase, fuerza, armadura);
+                    }
+                    case MAGO -> {
+                        int manaMax = lector.leerEntero("Maná máximo: ");
+                        int poderMagico = lector.leerEntero("Poder mágico: ");
+                        yield new Mago(null, nombre, nivel, hpBase, atkBase, defBase, manaMax, poderMagico);
+                    }
+                    case PICARO -> {
+                        int agilidad = lector.leerEntero("Agilidad: ");
+                        BigDecimal probCritico = lector.leerBigDecimal("Prob. crítico (1 - 100): ");
+                        yield new Picaro(null, nombre, nivel, hpBase, atkBase, defBase, agilidad, probCritico);
+                    }
+                    case ARQUERO -> {
+                        int precision = lector.leerEntero("Precisión: ");
+                        int alcance = lector.leerEntero("Alcance: ");
+                        yield new Arquero(null, nombre, nivel, hpBase, atkBase, defBase, precision, alcance);
+                    }
+                    case CLERIGO -> {
+                        int fe = lector.leerEntero("Fe: ");
+                        int poderCuracion = lector.leerEntero("Poder de curación: ");
+                        yield new Clerigo(null, nombre, nivel, hpBase, atkBase, defBase, fe, poderCuracion);
+                    }
+                };
+
+                if (repository.guardar(personaje)) {
+                    System.out.println("Personaje guardado con ID #" + personaje.getId());
+                }
+                return;
+
+            } catch (IllegalArgumentException e) {
+                System.out.println("Dato inválido: " + e.getMessage() + " Intenta de nuevo.");
+            } catch (SQLException e) {
+                System.out.println("Error de base de datos al guardar: " + e.getMessage());
+                return;
+            }
+        }
+    }
+
+    private void listarPersonajes() {
+        try {
+            List<Personaje> personajes = repository.listarTodos();
+            if (personajes.isEmpty()) {
+                System.out.println("No hay personajes registrados.");
+                return;
+            }
+            System.out.println("\n--- PERSONAJES REGISTRADOS ---");
+            for (Personaje p : personajes) {
+                System.out.println(p.formatearFichaBase());
+                System.out.println("   " + p.getDetalleEstadisticas());
+                System.out.println("   Poder: " + p.calcularPoderCombate() + " | " + p.describirAccionPrincipal());
+            }
+        } catch (SQLException e) {
+            System.out.println("Error al consultar personajes: " + e.getMessage());
+        }
+    }
+
+    private void eliminarPersonaje() {
+        int id = lector.leerEntero("ID del personaje a eliminar: ");
+        try {
+            if (repository.eliminarPorId(id)) {
+                System.out.println("Personaje #" + id + " eliminado.");
+            } else {
+                System.out.println("No se encontró ningún personaje con ID #" + id + ".");
+            }
+        } catch (SQLException e) {
+            System.out.println("Error al eliminar personaje: " + e.getMessage());
+        }
+    }
+}
