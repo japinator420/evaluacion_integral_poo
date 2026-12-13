@@ -73,7 +73,6 @@ public class Clerigo extends Personaje {
         if (poderCuracion <= 0) {
             throw new IllegalArgumentException("El poder de curación debe ser mayor que cero.");
         }
-
         this.poderCuracion = poderCuracion;
     }
 }
