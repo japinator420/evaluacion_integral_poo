@@ -63,6 +63,18 @@ public abstract class Personaje implements Combateable {
             hpActual = hpBase;
         }
     }
+    //Reduce los puntos de vida del personaje al recibir el daño
+    public void recibirDanio(int cantidad){
+        if (cantidad <= 0){
+            throw new IllegalArgumentException(" El daño debe ser mayor a cero. ");
+        }
+        hpActual = Math.max(0, hpActual - cantidad);
+    }
+
+    //Comprueba si el personja todavia tiene puntos de vida
+    public boolean estaVivo (){
+        return hpActual > 0;
+    }
 
     // Sube de nivel y aumenta las estadísticas principales
     public void subirNivel() {

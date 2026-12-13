@@ -52,6 +52,21 @@ public class Guerrero extends Personaje implements Equipable {
         return "Arma actual: " + armaEquipada;
     }
 
+    //calcular el daño de un golpe poderoso
+    public int golpePoderoso (){
+        return getAtkBase() + getFuerza() * 2;
+    }
+
+    //reducir daño usando armadura
+    @Override
+    public void recibirDanio(int cantidad){
+        if (cantidad <= 0){
+            throw new IllegalArgumentException(" El daño debe ser mayor a cero. ");
+        }
+        int danioReal = Math.max(0, cantidad - armadura);
+        setHpActual(Math.max(0, getHpActual() - danioReal));
+    }
+
     @Override
     protected void mejorarAtributoEspecializado() {
         setFuerza(getFuerza() + 2);

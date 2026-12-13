@@ -36,6 +36,22 @@ public class Clerigo extends Personaje {
         setFe(getFe() + 2);
     }
 
+
+    // permite curar a otro personaje
+    public int curarPersonaje (Personaje objetivo){
+        if (objetivo == null){
+            throw new IllegalArgumentException(" El personaje a curar o puede ser nulo. ");
+        }
+        if (!objetivo.estaVivo()){
+            return 0;
+        }
+        int cantidadCuracion = Math.min(poderCuracion, objetivo.getHpBase() - objetivo.getHpActual());
+        if (cantidadCuracion > 0){
+            objetivo.recuperarHp(cantidadCuracion);
+        }
+        return cantidadCuracion;
+    }
+
     // GETTERS
     public int getFe() {
         return fe;
