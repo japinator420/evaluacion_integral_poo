@@ -52,6 +52,11 @@ public class Guerrero extends Personaje implements Equipable {
         return "Arma actual: " + armaEquipada;
     }
 
+    @Override
+    protected void mejorarAtributoEspecializado() {
+        setFuerza(getFuerza() + 2);
+    }
+
     // GETTERS
     public int getFuerza() {
         return fuerza;

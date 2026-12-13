@@ -31,6 +31,11 @@ public class Clerigo extends Personaje {
         return "clerigos";
     }
 
+    @Override
+    protected void mejorarAtributoEspecializado() {
+        setFe(getFe() + 2);
+    }
+
     // GETTERS
     public int getFe() {
         return fe;

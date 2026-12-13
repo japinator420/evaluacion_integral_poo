@@ -31,6 +31,11 @@ public class Mago extends Personaje {
         return "magos";
     }
 
+    @Override
+    protected void mejorarAtributoEspecializado() {
+        setPoderMagico(getPoderMagico() + 2);
+    }
+
     // GETTERS
     public int getManaMax() {
         return manaMax;
