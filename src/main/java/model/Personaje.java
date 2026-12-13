@@ -1,3 +1,4 @@
+
 package model;
 
 public abstract class Personaje implements Combateable {
@@ -6,6 +7,7 @@ public abstract class Personaje implements Combateable {
     private TipoClase tipoClase;
     private int nivel;
     private int hpBase;
+    private int hpActual;
     private int atkBase;
     private int defBase;
 
@@ -16,6 +18,7 @@ public abstract class Personaje implements Combateable {
         this.tipoClase = tipoClase;
         setNivel(nivel);
         setHpBase(hpBase);
+        this.hpActual = hpBase;
         setAtkBase(atkBase);
         setDefBase(defBase);
     }
@@ -32,7 +35,7 @@ public abstract class Personaje implements Combateable {
 
     protected abstract void mejorarAtributoEspecializado();
 
-    // Metodo general de entrenamiento
+    // Aplica las mejoras correspondientes al tipo de entrenamiento
     public void entrenar(TipoEntrenamiento tipo) {
         if (tipo == null) {
             throw new IllegalArgumentException("El tipo de entrenamiento no puede ser nulo.");
@@ -40,28 +43,48 @@ public abstract class Personaje implements Combateable {
 
         switch (tipo) {
             case FISICO -> setAtkBase(getAtkBase() + 2);
-            case DEFENSIVO -> setDefBase(getDefBase() + 2);
+            case DEFENSIVO -> {
+                setDefBase(getDefBase() + 2);
+                recuperarHp(10);
+            }
             case ESPECIALIZADO -> mejorarAtributoEspecializado();
         }
+    }
+
+    // Recupera HP sin superar el HP máximo
+    public void recuperarHp(int cantidad) {
+        if (cantidad <= 0) {
+            throw new IllegalArgumentException("La recuperación debe ser mayor que cero.");
+        }
+
+        hpActual += cantidad;
+
+        if (hpActual > hpBase) {
+            hpActual = hpBase;
+        }
+    }
+
+    // Sube de nivel y aumenta las estadísticas principales
+    public void subirNivel() {
+        nivel++;
+        hpBase += 15;
+        hpActual += 15;
+
+        atkBase += 3;
+        defBase += 2;
     }
 
     public abstract String getDetalleEstadisticas();
     public abstract String getNombreTablaHija();
 
-    public void subirNivel() {
-        this.nivel++;
-        this.hpBase += 15;
-        this.atkBase += 3;
-        this.defBase += 2;
-    }
-
     public String formatearFichaBase() {
         return String.format(
-                "[#%s] %-14s | Clase: %-8s | Nv.%d | HP:%-4d ATK:%-3d DEF:%-3d",
+                "[#%s] %-14s | Clase: %-8s | Nv.%d | HP:%d/%-4d ATK:%-3d DEF:%-3d",
                 id == null ? "NEW" : id,
                 nombre,
                 tipoClase,
                 nivel,
+                hpActual,
                 hpBase,
                 atkBase,
                 defBase
@@ -73,11 +96,17 @@ public abstract class Personaje implements Combateable {
     public String getNombre() { return nombre; }
     public TipoClase getTipoClase() { return tipoClase; }
     public int getNivel() { return nivel; }
+
+    // HP máximo
     public int getHpBase() { return hpBase; }
+
+    // HP disponible actualmente
+    public int getHpActual() { return hpActual; }
+
     public int getAtkBase() { return atkBase; }
     public int getDefBase() { return defBase; }
 
-    // SETTERS -> Los atributos no pueden ser menores o iguales a cero.
+    // SETTERS
     public void setId(Integer id) { this.id = id; }
 
     public void setNombre(String nombre) {
@@ -94,11 +123,24 @@ public abstract class Personaje implements Combateable {
         this.nivel = nivel;
     }
 
+    // Modifica el HP máximo y ajusta el HP actual si fuera necesario
     public void setHpBase(int hpBase) {
         if (hpBase <= 0) throw new IllegalArgumentException("HP debe ser mayor a 0.");
         this.hpBase = hpBase;
+
+        if (hpActual > hpBase) {
+            hpActual = hpBase;
+        }
     }
 
+    // Permite que el HP actual llegue a cero durante un combate
+    public void setHpActual(int hpActual) {
+        if (hpActual < 0 || hpActual > hpBase) {
+            throw new IllegalArgumentException("El HP actual debe estar entre 0 y el HP máximo.");
+        }
+
+        this.hpActual = hpActual;
+    }
 
     public void setAtkBase(int atkBase) {
         if (atkBase <= 0) throw new IllegalArgumentException("ATK debe ser mayor a 0.");

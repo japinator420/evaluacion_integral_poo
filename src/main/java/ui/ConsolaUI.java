@@ -12,6 +12,7 @@ import repository.PersonajeRepository;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.util.List;
+import service.SistemaCombate;
 
 public class ConsolaUI {
     private final PersonajeRepository repository;
@@ -32,6 +33,7 @@ public class ConsolaUI {
                 case 2 -> listarPersonajes();
                 case 3 -> eliminarPersonaje();
                 case 4 -> entrenarPersonaje();
+                case 5 -> combatirPersonajes();
                 case 0 -> {
                     ejecutando = false;
                     System.out.println("Saliendo del creador de personajes.");
@@ -47,6 +49,7 @@ public class ConsolaUI {
         System.out.println("2. Listar personajes");
         System.out.println("3. Eliminar personaje por ID");
         System.out.println("4. Entrenar personaje");
+        System.out.println("5. Combatir personajes");
         System.out.println("0. Salir");
     }
 
@@ -150,10 +153,7 @@ public class ConsolaUI {
 
             int id = lector.leerEntero("\nID del personaje que deseas entrenar: ");
 
-            Personaje personaje = personajes.stream()
-                    .filter(p -> p.getId() == id)
-                    .findFirst()
-                    .orElse(null);
+            Personaje personaje = buscarPersonajePorId(personajes, id);
 
             if (personaje == null) {
                 System.out.println("No se encontró un personaje con ese ID.");
@@ -163,7 +163,7 @@ public class ConsolaUI {
             System.out.println("\n--- ENTRENAMIENTO ---");
             System.out.println(personaje.formatearFichaBase());
             System.out.println("1. Entrenamiento físico (+2 ATK)");
-            System.out.println("2. Entrenamiento defensivo (+2 DEF)");
+            System.out.println("2. Entrenamiento defensivo (+2 DEF y +10 HP)");
             System.out.println("3. Entrenamiento especializado (+2 atributo de clase)");
             System.out.println("4. Subir de nivel");
             System.out.println("0. Cancelar");
@@ -197,5 +197,60 @@ public class ConsolaUI {
         } catch (SQLException e) {
             System.out.println("Error durante el entrenamiento: " + e.getMessage());
         }
+    }
+
+    private void combatirPersonajes() {
+        try {
+            List<Personaje> personajes = repository.listarTodos();
+
+            if (personajes.size() < 2) {
+                System.out.println("Se necesitan al menos dos personajes para combatir");
+                return;
+            }
+
+            System.out.println("\n===== SELECCIONAR COMBATIENTES =====");
+
+            // Mostramos los personajes disponibles
+            for (Personaje p : personajes) {
+                System.out.println(p.formatearFichaBase());
+            }
+
+            int id1 = lector.leerEntero("\nID del primer personaje: ");
+            int id2 = lector.leerEntero("ID del segundo personaje: ");
+
+            if (id1 == id2) {
+                System.out.println("Debes seleccionar dos personajes diferentes");
+                return;
+            }
+
+            Personaje p1 = buscarPersonajePorId(personajes, id1);
+            Personaje p2 = buscarPersonajePorId(personajes, id2);
+
+            if (p1 == null || p2 == null) {
+                System.out.println("No se encontró uno de los personajes seleccionados");
+                return;
+            }
+
+            // No se permite combatir con personajes derrotados
+            if (p1.getHpActual() == 0 || p2.getHpActual() == 0) {
+                System.out.println("Uno de los personajes no tiene HP suficiente para combatir");
+                System.out.println("Entrénalo defensivamente para recuperar HP");
+                return;
+            }
+
+            SistemaCombate combate = new SistemaCombate();
+            combate.iniciarCombate(p1, p2);
+        } catch (SQLException e) {
+            System.out.println("Error al consultar personajes: " + e.getMessage());
+        }
+    }
+
+    // Busca un personaje por su ID
+    private Personaje buscarPersonajePorId(List<Personaje> personajes, int id) {
+        for (Personaje p : personajes) {
+            if (p.getId() != null && p.getId().equals(id)) return p;
+        }
+
+        return null;
     }
 }
