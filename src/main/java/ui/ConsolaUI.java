@@ -12,6 +12,7 @@ import repository.PersonajeRepository;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.util.List;
+import service.Mazmorra;
 import service.SistemaCombate;
 
 public class ConsolaUI {
@@ -34,6 +35,7 @@ public class ConsolaUI {
                 case 3 -> eliminarPersonaje();
                 case 4 -> entrenarPersonaje();
                 case 5 -> combatirPersonajes();
+                case 6 -> explorarMazmorra();
                 case 0 -> {
                     ejecutando = false;
                     System.out.println("Saliendo del creador de personajes.");
@@ -50,6 +52,7 @@ public class ConsolaUI {
         System.out.println("3. Eliminar personaje por ID");
         System.out.println("4. Entrenar personaje");
         System.out.println("5. Combatir personajes");
+        System.out.println("6. Explorar mazmorra");
         System.out.println("0. Salir");
     }
 
@@ -244,6 +247,47 @@ public class ConsolaUI {
             System.out.println("Error al consultar personajes: " + e.getMessage());
         }
     }
+
+    // ===== OPCIÓN 6: EXPLORAR MAZMORRA =====
+    private void explorarMazmorra() {
+        try {
+            List<Personaje> personajes = repository.listarTodos();
+
+            if (personajes.isEmpty()) {
+                System.out.println("No hay personajes registrados.");
+                return;
+            }
+
+            System.out.println("\n--- ELIGE UN AVENTURERO ---");
+            for (Personaje p : personajes) {
+                System.out.println(p.formatearFichaBase());
+            }
+
+            int id = lector.leerEntero("\nID del personaje que explorará la mazmorra: ");
+            Personaje personaje = buscarPersonajePorId(personajes, id);
+
+            if (personaje == null) {
+                System.out.println("No se encontró un personaje con ese ID.");
+                return;
+            }
+
+            Mazmorra mazmorra = new Mazmorra();
+            boolean victoria = mazmorra.explorar(personaje);
+
+            if (victoria) {
+                // Recompensa: sube de nivel y se guarda en la base de datos
+                personaje.subirNivel();
+                repository.actualizar(personaje);
+                System.out.println("RECOMPENSA: ¡" + personaje.getNombre() + " sube al nivel " + personaje.getNivel() + "!");
+                System.out.println(personaje.formatearFichaBase());
+            } else {
+                System.out.println("El aventurero fue rescatado. No obtuvo recompensa.");
+            }
+        } catch (SQLException e) {
+            System.out.println("Error en la mazmorra: " + e.getMessage());
+        }
+    }
+
 
     // Busca un personaje por su ID
     private Personaje buscarPersonajePorId(List<Personaje> personajes, int id) {
