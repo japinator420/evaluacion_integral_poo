@@ -36,6 +36,7 @@ public class ConsolaUI {
                 case 4 -> entrenarPersonaje();
                 case 5 -> combatirPersonajes();
                 case 6 -> explorarMazmorra();
+                case 7 -> mostrarEstadisticasGenerales();
                 case 0 -> {
                     ejecutando = false;
                     System.out.println("Saliendo del creador de personajes.");
@@ -53,8 +54,95 @@ public class ConsolaUI {
         System.out.println("4. Entrenar personaje");
         System.out.println("5. Combatir personajes");
         System.out.println("6. Explorar mazmorra");
+        System.out.println("7. Estadísticas generales de personajes");
         System.out.println("0. Salir");
     }
+    // ===== ESTADISTICAS GENERALES - ANDREU RANGEL =====
+
+private void mostrarEstadisticasGenerales() {
+
+    try {
+        List<Personaje> personajes = repository.listarTodos();
+
+        if (personajes.isEmpty()) {
+            System.out.println("\nNo hay personajes registrados.");
+            return;
+        }
+
+        int total = personajes.size();
+
+        int guerreros = 0;
+        int magos = 0;
+        int picaros = 0;
+        int arqueros = 0;
+        int clerigos = 0;
+
+        double sumaNiveles = 0;
+        double sumaHP = 0;
+        double sumaPoder = 0;
+
+        Personaje mayorNivel = personajes.get(0);
+
+        for (Personaje p : personajes) {
+
+            switch (p.getTipoClase()) {
+                case GUERRERO -> guerreros++;
+                case MAGO -> magos++;
+                case PICARO -> picaros++;
+                case ARQUERO -> arqueros++;
+                case CLERIGO -> clerigos++;
+            }
+
+            sumaNiveles += p.getNivel();
+            sumaHP += p.getHpBase();
+            sumaPoder += p.calcularPoderCombate();
+
+            if (p.getNivel() > mayorNivel.getNivel()) {
+                mayorNivel = p;
+            }
+        }
+
+        System.out.println("\n========================================");
+        System.out.println("       ESTADISTICAS GENERALES");
+        System.out.println("       ANDREU RANGEL");
+        System.out.println("========================================");
+
+        System.out.println("\n--- RESUMEN GENERAL ---");
+        System.out.println("Total de personajes: " + total);
+
+        System.out.println("\n--- PERSONAJES POR CLASE ---");
+        System.out.println("Guerreros: " + guerreros);
+        System.out.println("Magos: " + magos);
+        System.out.println("Picaros: " + picaros);
+        System.out.println("Arqueros: " + arqueros);
+        System.out.println("Clerigos: " + clerigos);
+
+        System.out.println("\n--- PROMEDIOS GENERALES ---");
+
+        System.out.printf("Nivel promedio: %.2f%n",
+                sumaNiveles / total);
+
+        System.out.printf("HP maximo promedio: %.2f%n",
+                sumaHP / total);
+
+        System.out.printf("Poder de combate promedio: %.2f%n",
+                sumaPoder / total);
+
+        System.out.println("\n--- PERSONAJE DESTACADO ---");
+        System.out.println("Nombre: " + mayorNivel.getNombre());
+        System.out.println("Clase: " + mayorNivel.getTipoClase());
+        System.out.println("Nivel: " + mayorNivel.getNivel());
+
+        System.out.println("\n========================================");
+        System.out.println("    FIN DE ESTADISTICAS GENERALES");
+        System.out.println("========================================");
+
+    } catch (SQLException e) {
+        System.out.println(
+                "Error al consultar estadísticas: " + e.getMessage()
+        );
+    }
+}
 
     private void crearPersonaje() {
         while (true) {
