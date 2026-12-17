@@ -472,7 +472,11 @@ Se recomienda incorporar capturas de pantalla que permitan comprobar:
 - Pull Request número 3.
 - Confirmación de integración de los cambios en GitHub.
 
-# 16. CONCLUSIONES
+# 16. Video de exposición
+
+**Enlace del video: https://youtu.be/zHa8JFYXpHc**
+
+# 17. CONCLUSIONES
 
 El desarrollo del proyecto Creador de Personajes POO permitió aplicar los fundamentos de la Programación Orientada a Objetos mediante una aplicación que integra diferentes clases, interfaces, servicios y operaciones.
 
